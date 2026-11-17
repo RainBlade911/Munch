@@ -1,3 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Munch</string>
+    <string name="brand_logo_description">Munch logo with bitten orange fruit</string>
+    <string name="login_heading">Welcome back</string>
+    <string name="login_subheading">Sign in to your Munch account on this device.</string>
+    <string name="register_heading">Create your account</string>
+    <string name="register_subheading">Start with the essentials. You can add more details later.</string>
+    <string name="username_label">Username</string>
+    <string name="password_label">Password</string>
+    <string name="age_label">Age</string>
+    <string name="sex_label">Sex</string>
+    <string name="weight_label">Current weight (lbs)</string>
+    <string name="goal_label">Your goal</string>
+    <string name="login_button">Log in</string>
+    <string name="register_button">Create account</string>
+    <string name="create_account_button">New here? Create an account</string>
+    <string name="back_login_button">Already have an account? Log in</string>
+    <string name="login_local_note">Accounts and profile information stay on this device.</string>
+    <string name="password_hint">Use 5 to 20 characters</string>
+    <string name="error_username_format">Use 3–24 letters, numbers, or underscores.</string>
+    <string name="error_password_length">Password must be 5–20 characters.</string>
+    <string name="error_age_range">Enter an age between 1 and 120.</string>
+    <string name="error_weight_range">Enter a weight between approximately 44.1 and 1102.3 lbs.</string>
+    <string name="error_select_sex">Choose an option.</string>
+    <string name="error_select_goal">Choose a goal.</string>
+    <string name="error_username_taken">This username is already taken on this device.</string>
+    <string name="error_invalid_credentials">Incorrect username or password.</string>
+    <string name="error_generic">Something went wrong. Please try again.</string>
+    <string name="sex_male">Male</string>
+    <string name="sex_female">Female</string>
+    <string name="sex_other">Other</string>
+    <string name="sex_skip">Prefer not to say</string>
+    <string name="goal_stay_healthy">Stay healthy</string>
+    <string name="goal_gain_muscle">Gain muscle</string>
+    <string name="goal_lose_weight">Lose weight</string>
+    <string name="welcome_user">Welcome, %1$s</string>
+    <string name="main_description">Your account is ready. Food tracking will be added in the next milestone.</string>
+    <string name="profile_title">Your profile</string>
+    <string name="weight_lbs_display">%1$.1f lbs</string>
+    <string name="profile_username">Username: %1$s</string>
+    <string name="profile_age">Age: %1$d</string>
+    <string name="profile_sex">Sex: %1$s</string>
+    <string name="profile_weight">Weight: %1$.1f lbs</string>
+    <string name="profile_goal">Goal: %1$s</string>
+    <string name="logout_button">Log out</string>
+    <string name="future_note">Next: barcode scanning, food logging, and your personalized calorie target.</string>
+    <string-array name="sex_labels">
+        <item>@string/sex_male</item>
+        <item>@string/sex_female</item>
+        <item>@string/sex_other</item>
+        <item>@string/sex_skip</item>
+    </string-array>
+    <string-array name="goal_labels">
+        <item>@string/goal_stay_healthy</item>
+        <item>@string/goal_gain_muscle</item>
+        <item>@string/goal_lose_weight</item>
+    </string-array>
 </resources>
