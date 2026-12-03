@@ -1,143 +1,72 @@
-digraph MunchAuth {
-    graph [fontname="DejaVu Sans", rankdir=LR, compound=true, splines=polyline, nodesep=0.38, ranksep=1.18,
-        pad=0.34, bgcolor="#FFFFFF", label="MUNCH  |  LOGIN & REGISTRATION ARCHITECTURE\nMVVM + REPOSITORY + USE CASES  /  ANDROID (KOTLIN)",
-        labelloc=t, labeljust=c, fontsize=22, fontcolor="#0D4537"];
-    node [shape=plain, fontname="DejaVu Sans"];
-    edge [color="#6C817C", penwidth=1.65, arrowsize=0.8, fontname="DejaVu Sans", fontsize=9, fontcolor="#39594E"];
+digraph MunchArchitecture {
+    graph [fontname="DejaVu Sans", rankdir=TB, compound=true, splines=polyline,
+        nodesep=0.42, ranksep=0.72, pad=0.30, bgcolor="#FFFFFF",
+        label="MUNCH  |  ANDROID APPLICATION ARCHITECTURE\nMVVM + CAMERA BARCODE SCANNING + ROOM / SQLITE",
+        labelloc=t, labeljust=c, fontsize=20, fontcolor="#0D4537"];
+    node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=10,
+        color="#AABDB5", fillcolor="#FFFFFF", fontcolor="#193F35", margin="0.16,0.10"];
+    edge [color="#6C817C", penwidth=1.45, arrowsize=0.75,
+        fontname="DejaVu Sans", fontsize=8, fontcolor="#39594E"];
 
     subgraph cluster_presentation {
-        label="PRESENTATION  /  ACTIVITY + FRAGMENTS";
-        labelloc=t; labeljust=l; color="#C9D9F0"; penwidth=2;
-        style="rounded,filled"; fillcolor="#F1F6FD";
-
-        AuthActivity [label=<
-          <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9" COLOR="#A1B8D4" BGCOLOR="#FFFFFF">
-          <TR><TD BGCOLOR="#CBDDF5"><B>AuthActivity</B></TD></TR>
-          <TR><TD ALIGN="LEFT"><FONT POINT-SIZE="10">+ host auth NavHost</FONT></TD></TR>
-          <TR><TD ALIGN="LEFT"><FONT POINT-SIZE="10">+ start MainActivity(userId)</FONT></TD></TR>
-          </TABLE>>];
-        LoginFragment [label=<
-          <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9" COLOR="#A1B8D4" BGCOLOR="#FFFFFF">
-          <TR><TD BGCOLOR="#CBDDF5"><B>LoginFragment</B></TD></TR>
-          <TR><TD ALIGN="LEFT"><FONT POINT-SIZE="10">+ username + password</FONT></TD></TR>
-          <TR><TD ALIGN="LEFT"><FONT POINT-SIZE="10">+ onLoginClick()</FONT></TD></TR>
-          </TABLE>>];
-        RegisterFragment [label=<
-          <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9" COLOR="#A1B8D4" BGCOLOR="#FFFFFF">
-          <TR><TD BGCOLOR="#CBDDF5"><B>RegisterFragment</B></TD></TR>
-          <TR><TD ALIGN="LEFT"><FONT POINT-SIZE="10">+ username, password</FONT></TD></TR>
-          <TR><TD ALIGN="LEFT"><FONT POINT-SIZE="10">+ age, sex, weight, goal</FONT></TD></TR>
-          <TR><TD ALIGN="LEFT"><FONT POINT-SIZE="10">+ field validation errors</FONT></TD></TR>
-          </TABLE>>];
-        AuthViewModel [label=<
-          <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9" COLOR="#739BC7" BGCOLOR="#FFFFFF">
-          <TR><TD BGCOLOR="#B5D1EE"><B>AuthViewModel</B></TD></TR>
-          <TR><TD ALIGN="LEFT"><FONT POINT-SIZE="10">+ StateFlow&lt;AuthUiState&gt;</FONT></TD></TR>
-          <TR><TD ALIGN="LEFT"><FONT POINT-SIZE="10">+ login() / register()</FONT></TD></TR>
-          <TR><TD ALIGN="LEFT"><FONT POINT-SIZE="10">+ restoreSession()</FONT></TD></TR>
-          </TABLE>>];
-        MainActivity [label=<
-          <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9" COLOR="#A1B8D4" BGCOLOR="#FFFFFF">
-          <TR><TD BGCOLOR="#CBDDF5"><B>MainActivity</B></TD></TR>
-          <TR><TD ALIGN="LEFT"><FONT POINT-SIZE="10">+ verify EXTRA_USER_ID</FONT></TD></TR>
-          <TR><TD ALIGN="LEFT"><FONT POINT-SIZE="10">+ profile + logout</FONT></TD></TR>
-          </TABLE>>];
-        { rank=same; AuthActivity; LoginFragment; RegisterFragment; MainActivity; }
-        { rank=same; AuthViewModel; }
-        LoginFragment -> AuthViewModel [label="user input"];
-        RegisterFragment -> AuthViewModel [label="user input"];
-        AuthActivity -> AuthViewModel [label="state/events"];
+        label="PRESENTATION  /  ANDROID XML + VIEWBINDING";
+        color="#C9D9F0"; penwidth=2; style="rounded,filled"; fillcolor="#F1F6FD";
+        AuthUI [label="AuthActivity + Login/Register Fragments"];
+        MainUI [label="MainActivity\nProfile + Scan button"];
+        ScannerUI [label="BarcodeScannerActivity\nCamera preview + scan result"];
+        AuthVM [label="AuthViewModel\nStateFlow"];
+        MainVM [label="MainViewModel\nStateFlow"];
+        ScannerVM [label="BarcodeScannerViewModel\nStateFlow"];
+        CameraX [label="CameraX\nPreview + ImageAnalysis", fillcolor="#E4EEFC"];
+        MLKit [label="Google ML Kit\nUPC / EAN / CODE-128", fillcolor="#E4EEFC"];
+        AuthUI -> AuthVM;
+        MainUI -> MainVM;
+        MainUI -> ScannerUI [label="open scanner"];
+        ScannerUI -> ScannerVM [label="scan value + format"];
+        ScannerUI -> CameraX [label="camera permission"];
+        CameraX -> MLKit [label="image frames"];
+        MLKit -> ScannerUI [label="decoded barcode"];
     }
 
     subgraph cluster_domain {
-        label="DOMAIN  /  PURE KOTLIN"; labelloc=t; labeljust=l;
+        label="DOMAIN  /  KOTLIN USE CASES + INTERFACES";
         color="#F1BE86"; penwidth=2; style="rounded,filled"; fillcolor="#FFF6E9";
-
-        RegisterUseCase [label=<
-          <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9" COLOR="#D8A36A" BGCOLOR="#FFFFFF">
-          <TR><TD BGCOLOR="#FFE0A9"><B>RegisterUseCase</B></TD></TR>
-          <TR><TD ALIGN="LEFT"><FONT POINT-SIZE="10">+ validate profile</FONT></TD></TR>
-          <TR><TD ALIGN="LEFT"><FONT POINT-SIZE="10">+ create account + session</FONT></TD></TR>
-          </TABLE>>];
-        LoginUseCase [label=<
-          <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9" COLOR="#D8A36A" BGCOLOR="#FFFFFF">
-          <TR><TD BGCOLOR="#FFE0A9"><B>LoginUseCase</B></TD></TR>
-          <TR><TD ALIGN="LEFT"><FONT POINT-SIZE="10">+ verify credentials</FONT></TD></TR>
-          <TR><TD ALIGN="LEFT"><FONT POINT-SIZE="10">+ open session</FONT></TD></TR>
-          </TABLE>>];
-        SessionUseCases [label=<
-          <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9" COLOR="#D8A36A" BGCOLOR="#FFFFFF">
-          <TR><TD BGCOLOR="#FFE0A9"><B>Session use cases</B></TD></TR>
-          <TR><TD ALIGN="LEFT"><FONT POINT-SIZE="10">+ restore signed-in account</FONT></TD></TR>
-          <TR><TD ALIGN="LEFT"><FONT POINT-SIZE="10">+ logout()</FONT></TD></TR>
-          </TABLE>>];
-        AuthRepository [label=<
-          <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9" COLOR="#C59154" BGCOLOR="#FFF7D6">
-          <TR><TD><I><B>&lt;&lt;interface&gt;&gt;</B></I></TD></TR>
-          <TR><TD><B>AuthRepository</B></TD></TR>
-          <TR><TD ALIGN="LEFT"><FONT POINT-SIZE="10">+ register(input)</FONT></TD></TR>
-          <TR><TD ALIGN="LEFT"><FONT POINT-SIZE="10">+ authenticate(user, pass)</FONT></TD></TR>
-          <TR><TD ALIGN="LEFT"><FONT POINT-SIZE="10">+ findById(userId)</FONT></TD></TR>
-          </TABLE>>];
-        SessionRepository [label=<
-          <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9" COLOR="#C59154" BGCOLOR="#FFF7D6">
-          <TR><TD><I><B>&lt;&lt;interface&gt;&gt;</B></I></TD></TR>
-          <TR><TD><B>SessionRepository</B></TD></TR>
-          <TR><TD ALIGN="LEFT"><FONT POINT-SIZE="10">+ Flow&lt;userId&gt;</FONT></TD></TR>
-          <TR><TD ALIGN="LEFT"><FONT POINT-SIZE="10">+ signIn() / signOut()</FONT></TD></TR>
-          </TABLE>>];
-        { rank=same; LoginUseCase; RegisterUseCase; SessionUseCases; }
-        { rank=same; AuthRepository; SessionRepository; }
-        RegisterUseCase -> AuthRepository;
-        LoginUseCase -> AuthRepository;
-        SessionUseCases -> SessionRepository;
-        RegisterUseCase -> SessionRepository;
-        LoginUseCase -> SessionRepository;
+        AuthCases [label="Auth + Session Use Cases"];
+        RecordScan [label="RecordBarcodeScanUseCase"];
+        ObserveScans [label="ObserveRecentBarcodeScansUseCase"];
+        AuthContract [label="AuthRepository / SessionRepository\ninterfaces", fillcolor="#FFF7D6"];
+        ScanContract [label="BarcodeScanRepository\ninterface", fillcolor="#FFF7D6"];
+        RecordScan -> ScanContract;
+        ObserveScans -> ScanContract;
+        AuthCases -> AuthContract;
     }
 
     subgraph cluster_data {
-        label="DATA  /  LOCAL PERSISTENCE"; labelloc=t; labeljust=l;
+        label="DATA  /  ROOM + SQLITE + DATASTORE";
         color="#8CD3CA"; penwidth=2; style="rounded,filled"; fillcolor="#EEFAF7";
-
-        RoomAuthRepository [label=<
-          <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9" COLOR="#63AFA3" BGCOLOR="#FFFFFF">
-          <TR><TD BGCOLOR="#B4E9DC"><B>RoomAuthRepository</B></TD></TR>
-          <TR><TD ALIGN="LEFT"><FONT POINT-SIZE="10">+ canonical username</FONT></TD></TR>
-          <TR><TD ALIGN="LEFT"><FONT POINT-SIZE="10">+ map Entity &lt;-&gt; Account</FONT></TD></TR>
-          </TABLE>>];
-        DataStoreSessionRepository [label=<
-          <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9" COLOR="#63AFA3" BGCOLOR="#FFFFFF">
-          <TR><TD BGCOLOR="#B4E9DC"><B>DataStoreSessionRepository</B></TD></TR>
-          <TR><TD ALIGN="LEFT"><FONT POINT-SIZE="10">+ persist active userId</FONT></TD></TR>
-          </TABLE>>];
-        RoomDatabase [label=<
-          <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9" COLOR="#63AFA3" BGCOLOR="#FFFFFF">
-          <TR><TD BGCOLOR="#C6F0E8"><B>MunchDatabase / AccountDao</B></TD></TR>
-          <TR><TD ALIGN="LEFT"><FONT POINT-SIZE="10">users: id, name, hash, salt</FONT></TD></TR>
-          <TR><TD ALIGN="LEFT"><FONT POINT-SIZE="10">profiles: age, sex, kg, goal</FONT></TD></TR>
-          <TR><TD ALIGN="LEFT"><FONT POINT-SIZE="10">transactional inserts</FONT></TD></TR>
-          </TABLE>>];
-        PasswordHasher [label=<
-          <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9" COLOR="#63AFA3" BGCOLOR="#FFFFFF">
-          <TR><TD BGCOLOR="#C6F0E8"><B>PBKDF2 PasswordHasher</B></TD></TR>
-          <TR><TD ALIGN="LEFT"><FONT POINT-SIZE="10">HMAC-SHA256 / 600k rounds</FONT></TD></TR>
-          <TR><TD ALIGN="LEFT"><FONT POINT-SIZE="10">random salt + constant-time</FONT></TD></TR>
-          </TABLE>>];
-        DataStore [label=<
-          <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9" COLOR="#63AFA3" BGCOLOR="#FFFFFF">
-          <TR><TD BGCOLOR="#C6F0E8"><B>Preferences DataStore</B></TD></TR>
-          <TR><TD ALIGN="LEFT"><FONT POINT-SIZE="10">signed_in_user_id</FONT></TD></TR>
-          </TABLE>>];
-        { rank=same; RoomAuthRepository; DataStoreSessionRepository; }
-        { rank=same; RoomDatabase; PasswordHasher; DataStore; }
-        RoomAuthRepository -> RoomDatabase [label="Room"];
-        RoomAuthRepository -> PasswordHasher [label="hash / verify"];
-        DataStoreSessionRepository -> DataStore [label="session ID"];
+        AuthRepo [label="RoomAuthRepository"];
+        ScanRepo [label="RoomBarcodeScanRepository"];
+        AccountDao [label="AccountDao"];
+        ScanDao [label="BarcodeScanDao"];
+        FoodDao [label="FoodDao"];
+        RoomDB [label="MunchDatabase v2\nusers · profiles · barcode_scans\nfood_products · food_logs", fillcolor="#C6F0E8"];
+        PasswordHasher [label="PBKDF2 PasswordHasher"];
+        SessionRepo [label="DataStoreSessionRepository"];
+        DataStore [label="Preferences DataStore"];
+        AuthRepo -> AccountDao;
+        AccountDao -> RoomDB;
+        ScanRepo -> ScanDao;
+        ScanDao -> RoomDB;
+        FoodDao -> RoomDB;
+        AuthRepo -> PasswordHasher;
+        SessionRepo -> DataStore;
     }
-    AuthViewModel -> LoginUseCase [label="suspend"];
-    AuthViewModel -> RegisterUseCase [label="suspend"];
-    AuthViewModel -> SessionUseCases [label="Flow / events"];
-    MainActivity -> SessionUseCases [label="verify / logout", color="#6C817C"];
-    AuthRepository -> RoomAuthRepository [label="implemented by", style=dashed, color="#427E74"];
-    SessionRepository -> DataStoreSessionRepository [label="implemented by", style=dashed, color="#427E74"];
+
+    AuthVM -> AuthCases;
+    MainVM -> AuthCases;
+    ScannerVM -> RecordScan;
+    ScannerVM -> ObserveScans;
+    AuthContract -> AuthRepo [style=dashed, label="implemented by"];
+    ScanContract -> ScanRepo [style=dashed, label="implemented by"];
+    AuthCases -> SessionRepo [style=dashed, label="session"];
 }
