@@ -35,7 +35,7 @@
     <string name="goal_gain_muscle">Gain muscle</string>
     <string name="goal_lose_weight">Lose weight</string>
     <string name="welcome_user">Welcome, %1$s</string>
-    <string name="main_description">Your account is ready. Food tracking will be added in the next milestone.</string>
+    <string name="main_description">Scan a packaged food barcode and save it to your local scan history.</string>
     <string name="profile_title">Your profile</string>
     <string name="weight_lbs_display">%1$.1f lbs</string>
     <string name="profile_username">Username: %1$s</string>
@@ -44,7 +44,27 @@
     <string name="profile_weight">Weight: %1$.1f lbs</string>
     <string name="profile_goal">Goal: %1$s</string>
     <string name="logout_button">Log out</string>
-    <string name="future_note">Next: barcode scanning, food logging, and your personalized calorie target.</string>
+    <string name="future_note">Scanned codes are saved on this device. Product nutrition lookup and meal logging can be added next.</string>
+    <string name="scan_barcode_button">Scan a food barcode</string>
+    <string name="back_button">Back</string>
+    <string name="scanner_title">Barcode scanner</string>
+    <string name="scanner_subtitle">Place a food barcode inside the frame to scan it.</string>
+    <string name="scanner_point_at_barcode">Point your camera at a UPC or EAN barcode.</string>
+    <string name="scanner_saving">Barcode detected. Saving to your scan history…</string>
+    <string name="scanner_saved">Barcode saved to your scan history.</string>
+    <string name="scanner_camera_unavailable">The camera could not be started. Please try again.</string>
+    <string name="scanner_retry_camera">Try camera again</string>
+    <string name="scanner_result_label">Scanned barcode</string>
+    <string name="scanner_no_history">No barcodes scanned yet.</string>
+    <string name="recent_scans_heading">Recent scans</string>
+    <string name="grant_camera_permission">Allow camera access</string>
+    <string name="scan_another_barcode">Scan another barcode</string>
+    <string name="camera_permission_title">Camera permission</string>
+    <string name="camera_permission_rationale">Munch needs camera access to read food product barcodes. The camera is only used while the scanner is open.</string>
+    <string name="camera_permission_continue">Continue</string>
+    <string name="camera_permission_required">Allow camera access to scan a food barcode.</string>
+    <string name="camera_permission_settings">Camera access is disabled for Munch. Open app settings and allow camera permission to use barcode scanning.</string>
+    <string name="open_settings">Open settings</string>
     <string-array name="sex_labels">
         <item>@string/sex_male</item>
         <item>@string/sex_female</item>

@@ -1,198 +1,116 @@
-# Munch — Authentication Milestone Architectural Design
+# Munch — Application Architecture
 
-Version: 0.1 | Source: Technical Design Document (TDD), 16 November 2026 | Module: Android Kotlin
+Version: 0.2 development milestone | Platform: Android / Kotlin
 
-## Design boundary
+## Current implementation boundary
 
-This milestone implements only on-device user account creation, username/password login,
-profile collection (age, sex, weight entered/displayed in pounds, and goal), session restoration, local
-logout, and a protected placeholder MainActivity. This deliberately does **not** implement
-calorie calculations, barcode scanning, food storage/logging, remote APIs, or full wizard.
-TDD sections 1.2, 16, and 17 are deferred as requested.
+Munch currently includes local registration and login, a camera-based barcode scanner, local barcode scan history, and the Room schema needed for future product and meal tracking. It does not yet retrieve nutrition data from Open Food Facts or USDA, calculate daily calorie targets, or provide the food logging UI.
 
-The attached `architecture.png` / `architecture.svg` is a box-and-arrow architecture
-in the same spirit as the provided T.A.C.O. reference image. The architecture is Munch-specific,
-not a copy of that unrelated system.
+The Android UI uses XML layouts and ViewBinding, not Jetpack Compose. The code follows MVVM with StateFlow, domain use cases, repository interfaces, and a small manual dependency-injection container (`AppContainer`).
 
 ## Logical architecture
 
 ```mermaid
 flowchart TB
-  subgraph Presentation[Presentation — Android XML plus ViewBinding]
-    direction LR
-    AuthActivity[AuthActivity] --> LoginFragment[LoginFragment]
-    AuthActivity --> RegisterFragment[RegisterFragment]
-    AuthActivity --> AuthVM[AuthViewModel — StateFlow]
-    MainActivity[MainActivity] --> MainVM[MainViewModel — StateFlow]
+  subgraph Presentation[Presentation — Activities, XML, ViewBinding]
+    AuthActivity[AuthActivity / Login and Register Fragments] --> AuthVM[AuthViewModel]
+    MainActivity[MainActivity] --> MainVM[MainViewModel]
+    MainActivity --> ScannerActivity[BarcodeScannerActivity]
+    ScannerActivity --> ScannerVM[BarcodeScannerViewModel]
+    ScannerActivity --> CameraX[CameraX Preview and ImageAnalysis]
+    CameraX --> MLKit[ML Kit Barcode Scanner]
   end
 
-  subgraph Domain[Domain — pure Kotlin]
-    direction LR
-    LoginUC[LoginUseCase]
-    RegisterUC[RegisterUseCase]
-    SessionUC[GetSignedInAccountUseCase]
-    LogoutUC[LogoutUseCase]
-    Validation[RegistrationValidator]
-    AuthInterface[[AuthRepository]]
-    SessionInterface[[SessionRepository]]
+  subgraph Domain[Domain — Kotlin]
+    AuthUC[Auth and Session Use Cases]
+    RecordScan[RecordBarcodeScanUseCase]
+    ObserveScans[ObserveRecentBarcodeScansUseCase]
+    ScanContract[[BarcodeScanRepository]]
   end
 
-  subgraph Data[Data — Android implementations]
-    direction LR
-    RoomAuth[RoomAuthRepository] --> Dao[AccountDao]
-    Dao --> Room[(Room: users / profiles)]
-    RoomAuth --> Hasher[PBKDF2 PasswordHasher]
-    DataStoreSession[DataStoreSessionRepository] --> DataStore[(Preferences DataStore)]
+  subgraph Data[Data — Room and Android]
+    AuthRepo[RoomAuthRepository] --> AccountDao[AccountDao]
+    ScanRepo[RoomBarcodeScanRepository] --> ScanDao[BarcodeScanDao]
+    FoodDao[FoodDao]
+    Room[(Room / SQLite: users, profiles, barcode_scans, food_products, food_logs)]
+    AccountDao --> Room
+    ScanDao --> Room
+    FoodDao --> Room
+    SessionRepo[DataStoreSessionRepository] --> DataStore[(Preferences DataStore)]
   end
 
-  AuthVM --> LoginUC
-  AuthVM --> RegisterUC
-  AuthVM --> SessionUC
-  MainVM --> SessionUC
-  MainVM --> LogoutUC
-  RegisterUC --> Validation
-  LoginUC --> AuthInterface
-  RegisterUC --> AuthInterface
-  SessionUC --> AuthInterface
-  LoginUC --> SessionInterface
-  RegisterUC --> SessionInterface
-  SessionUC --> SessionInterface
-  LogoutUC --> SessionInterface
-  RoomAuth -. implements .-> AuthInterface
-  DataStoreSession -. implements .-> SessionInterface
+  ScannerVM --> RecordScan
+  ScannerVM --> ObserveScans
+  RecordScan --> ScanContract
+  ObserveScans --> ScanContract
+  ScanRepo -. implements .-> ScanContract
+  AuthVM --> AuthUC
+  MainVM --> AuthUC
+  AuthUC --> AuthRepo
+  AuthUC --> SessionRepo
 ```
 
-## Responsibilities
+## Application architecture
 
-| Component | One responsibility | Dependency |
-| --- | --- | --- |
-| AuthActivity | Hosts auth NavHost and handles authenticated Intent transition | AuthViewModel |
-| LoginFragment / RegisterFragment | Input fields, localized errors, navigation, rendering | AuthViewModel |
-| AuthViewModel | Immutable UI state, asynchronous requests, single-use navigation events | Use cases |
-| MainActivity / MainViewModel | Verify account hand-off, show saved profile, log out | Use cases |
-| RegisterUseCase | Validate, register, open session | AuthRepository, SessionRepository, RegistrationValidator |
-| LoginUseCase | Authenticate and open session | AuthRepository, SessionRepository |
-| GetSignedInAccountUseCase | Validate session against real user row | Repositories |
-| RoomAuthRepository | Database credential checks and entity mapping | AccountDao, PasswordHasher |
-| DataStoreSessionRepository | Save/read/clear selected local user ID | DataStore |
-| AppContainer | Construct dependency graph in one place | Android application context |
+The **View** consists of Android Activities and XML layouts. `AuthActivity` hosts the login and registration fragments, `MainActivity` displays the signed-in user's profile and opens the scanner, and `BarcodeScannerActivity` displays the camera preview, scan result, permission state, and recent scan history.
 
-## Sequence: new account
+The **ViewModel** layer owns screen state and coordinates asynchronous work. `AuthViewModel` and `MainViewModel` handle the existing authentication flow. `BarcodeScannerViewModel` calls the barcode scan use cases and exposes a `StateFlow` containing the latest saved scan, recent history, and any save error. The Activity observes state and updates the ViewBinding views; it does not execute SQL.
 
-```mermaid
-sequenceDiagram
-    actor User
-    participant F as RegisterFragment
-    participant VM as AuthViewModel
-    participant UC as RegisterUseCase
-    participant Repo as AuthRepository
-    participant DB as Room/AccountDao
-    participant Session as SessionRepository
-    participant Main as MainActivity
-    User->>F: username, password, age, sex, weight, goal
-    F->>VM: register(input)
-    VM->>UC: invoke(input)
-    UC->>UC: RegistrationValidator
-    UC->>Repo: register(input)
-    Repo->>Repo: salt and PBKDF2 hash password
-    Repo->>DB: createAccount (transaction)
-    DB-->>Repo: userId
-    Repo-->>UC: Account
-    UC->>Session: signIn(userId)
-    UC-->>VM: Success(Account)
-    VM-->>F: SignedIn event (collected by Activity)
-    F-->>Main: AuthActivity Intent extras
-    Main->>Session: read and verify userId
-    Main-->>User: show saved account profile
+The **Domain** layer contains the barcode scan model, repository contract, and two use cases. `RecordBarcodeScanUseCase` validates and normalizes the scanned value before recording it. `ObserveRecentBarcodeScansUseCase` exposes the recent scan history as a Flow. The domain layer does not depend on Room or CameraX.
+
+The **Data** layer implements `BarcodeScanRepository` with `RoomBarcodeScanRepository`. It maps Room entities into domain models and performs insert work on `Dispatchers.IO`. `AppContainer` creates the Room database, repositories, and use cases. This keeps dependency construction in one place and follows the existing manual dependency-injection approach.
+
+## Barcode scanning sequence
+
+1. The user opens the scanner from the main screen.
+2. `BarcodeScannerActivity` requests Android camera permission if it has not already been granted.
+3. CameraX binds a `Preview` and an `ImageAnalysis` use case to the Activity lifecycle.
+4. Each camera frame is passed to the bundled ML Kit barcode scanner on a single-thread executor. Analysis uses `STRATEGY_KEEP_ONLY_LATEST` so old frames do not build up in a queue.
+5. The scanner is configured for UPC-A, UPC-E, EAN-8, EAN-13, and CODE-128 formats.
+6. On the first valid result, camera use cases are unbound and the barcode value and format are sent to `BarcodeScannerViewModel`.
+7. The ViewModel invokes `RecordBarcodeScanUseCase`; the repository inserts a `BarcodeScanEntity` into Room.
+8. The screen displays the saved value and the latest scan history. The user can choose to scan another barcode.
+
+The ML Kit bundled dependency is used so barcode recognition does not depend on a first-run model download. Camera permission is only needed while the scanner screen is in use.
+
+## Room database
+
+The database file is `munch.db`. Its current version is **2** and its tables are:
+
+| Table | Purpose |
+| --- | --- |
+| `users` | Local usernames and salted password hashes. |
+| `profiles` | Existing account profile fields. |
+| `barcode_scans` | Owning user ID, barcode string, detected format, and scan timestamp. |
+| `food_products` | ID-keyed packaged or generic food information, optional unique barcode, and nutrition per 100 grams. |
+| `food_logs` | Owning user ID, food name snapshot, consumed quantity, nutrient totals, meal type, and timestamp. |
+
+`BarcodeScanDao` inserts user-scoped scan history and exposes the latest 25 scans for that account as a Flow. `FoodDao` provides product upsert and barcode lookup, product search, food-log insertion, and time-window queries for food logs. The food product and food log DAOs establish the local persistence layer for the next nutrition-tracking milestone; they are not yet connected to a product API or meal-entry screen.
+
+`MunchDatabase.MIGRATION_1_2` creates the three new tables and their indexes. It leaves the existing `users` and `profiles` tables untouched, preserving accounts created with database version 1. The application registers this migration in `AppContainer`; no destructive fallback is configured.
+
+## External services and permissions
+
+The scanner currently runs on-device using CameraX and bundled ML Kit. It does not make a network request and the current manifest does not request Internet permission. Open Food Facts and USDA FoodData Central remain planned integrations, not implemented dependencies. When added, those APIs should be called through a repository/data-source layer and their returned products cached in `food_products`.
+
+The manifest declares `android.permission.CAMERA` and marks camera hardware as optional. The runtime permission request is made from the scanner Activity. Existing Android backup behavior remains disabled. The local Room database is not encrypted at rest, and the account system is device-local rather than remote identity authentication.
+
+## Testing
+
+- Existing JVM unit tests continue to cover authentication validation, use cases, password hashing, and measurement conversion.
+- `AccountDaoInstrumentedTest` continues to verify account/profile persistence.
+- `FoodDatabaseInstrumentedTest` verifies user-scoped barcode history, packaged and generic food product upsert/lookup, and food-log persistence against an in-memory Room database.
+- `MunchDatabaseMigrationTest` validates the version 1 to version 2 Room migration and confirms existing accounts/profiles are retained.
+- Camera recognition should be manually verified on a camera-enabled Android device or emulator because the scanner depends on a live camera feed.
+
+Recommended commands:
+
+```bash
+./gradlew :app:assembleDebug
+./gradlew :app:testDebugUnitTest
+./gradlew :app:connectedDebugAndroidTest
 ```
 
-## Sequence: login / restore
+## Next development milestone
 
-`AuthActivity` launches `GetSignedInAccountUseCase` to restore a valid session.
-No stored session shows `LoginFragment`. `LoginFragment` submits username and password;
-`LoginUseCase` verifies a per-user salted slow hash, and a successful check sets DataStore
-userId. `AuthActivity` starts `MainActivity` with `EXTRA_USER_ID` and `EXTRA_FIRST_NAME`
-(the username is used as the first-name fallback until first-name capture is implemented).
-`MainActivity` independently verifies the `EXTRA_USER_ID` is identical to DataStore's
-current userId and that an actual profile exists. Logout removes the session.
-
-## SOLID application
-
-- **Single responsibility**: views render; ViewModels coordinate state; use cases own
-  individual rules; persistence and hashing are isolated in the data layer.
-- **Open/closed**: add future profile attributes and source adapters without rewriting screens.
-- **Liskov substitution**: fake AuthRepository and SessionRepository implementations are used
-  in JVM tests; later server-backed implementations can adhere to the same contracts.
-- **Interface segregation**: account operations and session operations use separate interfaces.
-- **Dependency inversion**: use cases rely on domain interfaces, not Room or DataStore.
-
-**Proposed architectural trade-off for this baseline:** the TDD recommends Hilt; this
-milestone keeps the exact separation but uses a single explicit `AppContainer` for DI to
-minimize build/code-generation complexity. Swapping the composition root for Hilt is
-isolated. Get team agreement before expanding this design.
-
-## Measurement and registration policy
-
-`WeightConverter` is a pure domain utility: pounds × 0.45359237 = kilograms;
-kilograms ÷ 0.45359237 = pounds. RegisterFragment parses input and calls the utility
-before constructing metric RegistrationInput; MainActivity calls the inverse for
-localized one-decimal display. No storage rounding is performed. Account,
-RegistrationInput, repositories, and ProfileEntity retain weightKg. The validator
-retains inclusive 20–500 kg bounds (approximately 44.1–1102.3 lbs).
-
-RegistrationValidator enforces inclusive 5–20 character passwords via RegisterUseCase
-before repository/session writes. Login does not apply registration length rules,
-so pre-existing credentials remain usable. PBKDF2 and persistence are unchanged.
-See LOGIN_REGISTRATION_HANDOFF.md for verification and the manual development reset.
-
-## Local persistence and security
-
-`UserEntity(id, username UNIQUE, passwordHash, salt, hashIterations, createdAt)` and
-`ProfileEntity(userId PK/FK, age, sex, weightKg, goal, displayName?, heightCm?,
-activityLevel?, dailyKcalTarget?)` are stored in Room. The latter nullable fields are
-only schema extension points, not implemented UI. A single DataStore key persists the
-active user ID. Both tables are excluded from Android Auto Backup by disabling backups.
-No extra permissions are requested. This is not remote identity authentication and does
-not provide cloud access control or encrypted-at-rest database storage.
-
-PBKDF2-HMAC-SHA256 uses a cryptographic random 128-bit salt, 600,000 iterations,
-256-bit output and constant-time comparison. There is no plaintext password column.
-All database and hashing work is called from a `Dispatchers.IO` repository context.
-
-## Expected application behavior
-
-| Case | Expected result |
-| --- | --- |
-| Fresh install | Login screen with option to register |
-| Valid new account | User and profile persisted, session recorded, MainActivity greeting |
-| Invalid field | TextInputLayout shows field error, nothing persisted |
-| Repeated username | Friendly unique-name error |
-| Wrong credentials | Generic incorrect username/password error |
-| App relaunch after success | Existing account restored |
-| Log out | DataStore session cleared, login screen shown |
-| Returning user | Existing credentials work offline |
-| Age younger than 18 | Registration allowed, no calorie plan or deficit advice created |
-
-## TDD mapping and changes for this milestone
-
-| TDD section | Treatment |
-| --- | --- |
-| 3.2–3.4 Architecture | MVVM, repository interfaces, domain use cases; manual DI temporary |
-| 4 Activity boundary | AuthActivity and MainActivity, Intent extras for account ID/name |
-| 4.2 Onboarding | Condensed to the six explicit fields; full wizard deferred |
-| 5.1 User/Profile Room | Implemented; future fields reserved as nullable |
-| 5.2 DataStore | Implemented current user ID only |
-| 6.1 Login/security | Implemented: salted hashes, validation, local session |
-| 6.2 Calculations | Deferred; no calorie target without height/activity level |
-| 8 Coroutines/Flow | Implemented via viewModelScope, StateFlow, Channel and lifecycle collection |
-| 9 SOLID | Implemented through explicit interfaces and injection |
-| 10 Security | Offline, disabled backups, no credentials in logs, no remote auth |
-| 11 Material 3 | XML, ViewBinding, TextInputLayout, scroll forms |
-| 13 Testing | Domain/hash unit tests and Room in-memory instrumentation test |
-| 1.2, 16, 17 | Explicitly out of scope |
-
-## Proposed next milestone (not implemented)
-
-A separate display name, height (cm), activity level, nutrition-target interface,
-full multi-step onboarding wizard, and Hilt modules should be agreed on before
-implementing any food/calorie functionality. No daily calories are generated now.
+The next step is to add an Open Food Facts lookup for a scanned barcode, map the response into `FoodProductEntity`, allow manual correction when a product is missing or incomplete, and build the food details/meal-entry UI on top of `FoodDao`. USDA FoodData Central can then support generic-food search. Daily calorie and macronutrient summaries should be added after meal entries can be created reliably.

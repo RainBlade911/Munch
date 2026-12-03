@@ -77,8 +77,7 @@ Its final removal and final check results are recorded below.
 
 Future calorie calculations should consume weightKg directly. Future profile edit screens
 should use WeightConverter at input/display boundaries and avoid converting metric data
-twice. Barcode scanning and food tracking are unchanged and still deferred; no new
-nutrition calculations or profile editing were introduced. Existing metric data needs
+twice. At the time of this authentication handoff, barcode scanning and food tracking were deferred; see `BARCODE_AND_ROOM_HANDOFF.md` for the later scanner/database milestone. No nutrition calculations or profile editing were introduced in this authentication milestone. Existing metric data needs
 no migration and displays in pounds automatically.
 
 The normal persistence behavior remains intact. The development reset erases every

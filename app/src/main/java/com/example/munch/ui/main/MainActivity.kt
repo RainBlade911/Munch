@@ -18,6 +18,7 @@ import com.example.munch.domain.model.Goal
 import com.example.munch.domain.model.Sex
 import com.example.munch.domain.measurement.WeightConverter
 import com.example.munch.ui.auth.AuthActivity
+import com.example.munch.ui.scanner.BarcodeScannerActivity
 import kotlinx.coroutines.launch
 
 /** Protected destination with a simple read-only account summary and logout. */
@@ -42,6 +43,12 @@ class MainActivity : AppCompatActivity() {
             insets
         }
         binding.buttonLogout.setOnClickListener { viewModel.logout() }
+        binding.buttonScanBarcode.setOnClickListener {
+            startActivity(
+                Intent(this, BarcodeScannerActivity::class.java)
+                    .putExtra(EXTRA_USER_ID, intent.getLongExtra(EXTRA_USER_ID, -1L))
+            )
+        }
 
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
