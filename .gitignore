@@ -11,3 +11,8 @@ captures/
 .gradle/
 build/
 local.properties
+# Generated Android build files
+**/build/
+**/build.stale-*/
+.gradle/
+local.properties

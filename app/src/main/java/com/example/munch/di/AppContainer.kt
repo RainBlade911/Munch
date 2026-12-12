@@ -3,6 +3,7 @@ package com.example.munch.di
 import android.content.Context
 import androidx.room.Room
 import com.example.munch.data.local.MunchDatabase
+import com.example.munch.data.repository.FoodDiaryRepository
 import com.example.munch.data.repository.RoomAuthRepository
 import com.example.munch.data.repository.RoomBarcodeScanRepository
 import com.example.munch.data.repository.DataStoreSessionRepository
@@ -27,6 +28,9 @@ class AppContainer(context: Context) {
         MunchDatabase::class.java,
         "munch.db"
     ).addMigrations(MunchDatabase.MIGRATION_1_2).build()
+
+    val foodDiaryRepository = FoodDiaryRepository(context, database)
+    val updateNutritionProfile = database.accountDao()::updateNutritionProfile
 
     val authRepository: AuthRepository = RoomAuthRepository(
         database.accountDao(), Pbkdf2PasswordHasher()

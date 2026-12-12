@@ -19,6 +19,9 @@ interface AccountDao {
     @Query("SELECT * FROM profiles WHERE userId = :userId LIMIT 1")
     suspend fun findProfile(userId: Long): ProfileEntity?
 
+    @Query("UPDATE profiles SET heightCm = :heightCm, activityLevel = :activityLevel WHERE userId = :userId")
+    suspend fun updateNutritionProfile(userId: Long, heightCm: Double?, activityLevel: String): Int
+
     @Insert
     suspend fun insertUser(user: UserEntity): Long
 

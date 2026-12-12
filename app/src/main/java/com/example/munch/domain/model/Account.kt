@@ -7,5 +7,7 @@ data class Account(
     val age: Int,
     val sex: Sex,
     val weightKg: Double,
-    val goal: Goal
+    val goal: Goal,
+    val heightCm: Double? = null,
+    val activityLevel: ActivityLevel = ActivityLevel.LOW
 )

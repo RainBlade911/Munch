@@ -26,6 +26,7 @@ import com.example.munch.MunchApplication
 import com.example.munch.R
 import com.example.munch.databinding.ActivityBarcodeScannerBinding
 import com.example.munch.ui.main.MainActivity
+import com.example.munch.ui.nutrition.FoodDiaryActivity
 import com.google.mlkit.vision.barcode.common.Barcode
 import com.google.mlkit.vision.barcode.BarcodeScanner
 import com.google.mlkit.vision.barcode.BarcodeScannerOptions
@@ -101,6 +102,16 @@ class BarcodeScannerActivity : AppCompatActivity() {
 
         binding.buttonScannerBack.setOnClickListener { finish() }
         binding.buttonGrantCamera.setOnClickListener { requestCameraPermission() }
+        binding.buttonLookupFood.setOnClickListener {
+            val scan = viewModel.state.value.lastScan ?: return@setOnClickListener
+            if (intent.getBooleanExtra(EXTRA_RETURN_BARCODE, false)) {
+                setResult(RESULT_OK, Intent().putExtra(FoodDiaryActivity.EXTRA_BARCODE, scan.barcode))
+                finish()
+            } else {
+                startActivity(Intent(this, FoodDiaryActivity::class.java)
+                    .putExtra(FoodDiaryActivity.EXTRA_BARCODE, scan.barcode))
+            }
+        }
         binding.buttonScanAgain.setOnClickListener {
             cameraProvider?.unbindAll()
             cameraStartRequested = false
@@ -291,6 +302,7 @@ class BarcodeScannerActivity : AppCompatActivity() {
             else -> getString(R.string.scanner_point_at_barcode)
         }
 
+        binding.buttonLookupFood.visibility = if (state.lastScan == null) View.GONE else View.VISIBLE
         binding.cardScanResult.visibility = if (state.lastScan == null) View.GONE else View.VISIBLE
         binding.textBarcodeValue.text = state.lastScan?.barcode.orEmpty()
         binding.textBarcodeFormat.text = state.lastScan?.format.orEmpty()
@@ -318,6 +330,7 @@ class BarcodeScannerActivity : AppCompatActivity() {
     }
 
     companion object {
+        const val EXTRA_RETURN_BARCODE = "com.example.munch.RETURN_FOOD_BARCODE"
         private const val STATE_PERMISSION_REQUESTED = "camera_permission_requested"
     }
 }

@@ -3,6 +3,12 @@ package com.example.munch.ui.main
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
+import android.text.InputType
+import android.widget.ArrayAdapter
+import android.widget.EditText
+import android.widget.LinearLayout
+import android.widget.Spinner
+import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.activity.enableEdgeToEdge
 import androidx.core.view.ViewCompat
@@ -14,14 +20,18 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.example.munch.MunchApplication
 import com.example.munch.R
 import com.example.munch.databinding.ActivityMainBinding
+import com.example.munch.domain.model.Account
+import com.example.munch.domain.model.ActivityLevel
+import com.example.munch.domain.model.CalorieEstimate
 import com.example.munch.domain.model.Goal
 import com.example.munch.domain.model.Sex
 import com.example.munch.domain.measurement.WeightConverter
 import com.example.munch.ui.auth.AuthActivity
+import com.example.munch.ui.nutrition.FoodDiaryActivity
 import com.example.munch.ui.scanner.BarcodeScannerActivity
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.launch
 
-/** Protected destination with a simple read-only account summary and logout. */
 class MainActivity : AppCompatActivity() {
     private lateinit var binding: ActivityMainBinding
     private val viewModel: MainViewModel by viewModels {
@@ -43,6 +53,9 @@ class MainActivity : AppCompatActivity() {
             insets
         }
         binding.buttonLogout.setOnClickListener { viewModel.logout() }
+        binding.buttonFoodDiary.setOnClickListener {
+            startActivity(Intent(this, FoodDiaryActivity::class.java))
+        }
         binding.buttonScanBarcode.setOnClickListener {
             startActivity(
                 Intent(this, BarcodeScannerActivity::class.java)
@@ -60,7 +73,14 @@ class MainActivity : AppCompatActivity() {
                     }
                 }
                 launch {
-                    viewModel.events.collect { if (it == MainEvent.RETURN_TO_AUTH) openAuth() }
+                    viewModel.events.collect { event ->
+                        when (event) {
+                            MainEvent.RETURN_TO_AUTH -> openAuth()
+                            MainEvent.PROFILE_SAVE_FAILED -> Toast.makeText(
+                                this@MainActivity, R.string.profile_save_error, Toast.LENGTH_LONG
+                            ).show()
+                        }
+                    }
                 }
             }
         }
@@ -92,6 +112,58 @@ class MainActivity : AppCompatActivity() {
             Goal.LOSE_WEIGHT -> R.string.goal_lose_weight
         })
         binding.textGoalValue.text = getString(R.string.profile_goal, goalLabel)
+        binding.textHeightValue.text = account.heightCm?.let {
+            getString(R.string.profile_height_value, it)
+        } ?: getString(R.string.profile_height_missing)
+        val estimate = CalorieEstimate.forAccount(account)
+        binding.textEstimatedIntake.text = when {
+            estimate == null -> getString(R.string.profile_estimate_unavailable)
+            account.heightCm == null -> getString(
+                R.string.profile_estimate_assumed, estimate, CalorieEstimate.ASSUMED_HEIGHT_CM
+            )
+            else -> getString(R.string.profile_estimate_value, estimate)
+        }
+        binding.buttonEditNutritionProfile.setOnClickListener { editNutritionProfile(account) }
+    }
+
+    private fun editNutritionProfile(account: Account) {
+        val height = EditText(this).apply {
+            setHint(R.string.profile_height_input)
+            inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL
+            setText(account.heightCm?.toBigDecimal()?.stripTrailingZeros()?.toPlainString())
+        }
+        val activity = Spinner(this).apply {
+            adapter = ArrayAdapter(
+                this@MainActivity,
+                android.R.layout.simple_spinner_dropdown_item,
+                resources.getStringArray(R.array.profile_activity_levels)
+            )
+            contentDescription = getString(R.string.profile_activity_label)
+            setSelection(account.activityLevel.ordinal)
+        }
+        val fields = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            val padding = (24 * resources.displayMetrics.density).toInt()
+            setPadding(padding, 0, padding, 0)
+            addView(height)
+            addView(activity)
+        }
+        val dialog = MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.profile_edit_nutrition)
+            .setView(fields)
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton(R.string.nutrition_save, null)
+            .show()
+        dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+            val raw = height.text.toString().trim()
+            val cm = raw.replace(',', '.').toDoubleOrNull()
+            if (raw.isNotEmpty() && (cm == null || cm !in 100.0..250.0)) {
+                height.error = getString(R.string.profile_height_error)
+            } else {
+                viewModel.saveNutritionProfile(cm, ActivityLevel.entries[activity.selectedItemPosition])
+                dialog.dismiss()
+            }
+        }
     }
 
     private fun openAuth() {

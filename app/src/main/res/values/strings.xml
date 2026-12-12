@@ -35,7 +35,7 @@
     <string name="goal_gain_muscle">Gain muscle</string>
     <string name="goal_lose_weight">Lose weight</string>
     <string name="welcome_user">Welcome, %1$s</string>
-    <string name="main_description">Scan a packaged food barcode and save it to your local scan history.</string>
+    <string name="main_description">Scan packaged foods or open your food diary to log meals and track daily goals.</string>
     <string name="profile_title">Your profile</string>
     <string name="weight_lbs_display">%1$.1f lbs</string>
     <string name="profile_username">Username: %1$s</string>
@@ -44,7 +44,6 @@
     <string name="profile_weight">Weight: %1$.1f lbs</string>
     <string name="profile_goal">Goal: %1$s</string>
     <string name="logout_button">Log out</string>
-    <string name="future_note">Scanned codes are saved on this device. Product nutrition lookup and meal logging can be added next.</string>
     <string name="scan_barcode_button">Scan a food barcode</string>
     <string name="back_button">Back</string>
     <string name="scanner_title">Barcode scanner</string>

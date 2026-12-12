@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.INTERNET" />
     <uses-feature android:name="android.hardware.camera.any" android:required="false" />
     <application
         android:name=".MunchApplication"
@@ -13,6 +14,10 @@
 
         <activity
             android:name=".ui.scanner.BarcodeScannerActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.nutrition.FoodDiaryActivity"
             android:exported="false" />
 
         <activity
