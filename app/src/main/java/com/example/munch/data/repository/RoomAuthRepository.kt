@@ -7,6 +7,7 @@ import com.example.munch.data.local.entity.UserEntity
 import com.example.munch.data.security.PasswordDigest
 import com.example.munch.data.security.PasswordHasher
 import com.example.munch.domain.model.Account
+import com.example.munch.domain.model.ActivityLevel
 import com.example.munch.domain.model.Goal
 import com.example.munch.domain.model.RegistrationInput
 import com.example.munch.domain.model.Sex
@@ -38,7 +39,8 @@ class RoomAuthRepository(
             age = requireNotNull(input.age),
             sex = requireNotNull(input.sex).name,
             weightKg = requireNotNull(input.weightKg),
-            goal = requireNotNull(input.goal).name
+            goal = requireNotNull(input.goal).name,
+            heightCm = input.heightCm
         )
         val id = try {
             dao.createAccount(user, profile)
@@ -70,7 +72,10 @@ class RoomAuthRepository(
         age = profile.age,
         sex = Sex.valueOf(profile.sex),
         weightKg = profile.weightKg,
-        goal = Goal.valueOf(profile.goal)
+        goal = Goal.valueOf(profile.goal),
+        heightCm = profile.heightCm,
+        activityLevel = ActivityLevel.entries.firstOrNull { it.name == profile.activityLevel }
+            ?: ActivityLevel.LOW
     )
 
     private fun canonical(username: String): String = username.trim().lowercase(Locale.ROOT)

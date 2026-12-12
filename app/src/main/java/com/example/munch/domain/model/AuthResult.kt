@@ -9,5 +9,5 @@ sealed interface AuthResult {
 }
 
 enum class RegistrationError {
-    USERNAME, PASSWORD, AGE, SEX, WEIGHT, GOAL
+    USERNAME, PASSWORD, AGE, SEX, WEIGHT, GOAL, HEIGHT
 }

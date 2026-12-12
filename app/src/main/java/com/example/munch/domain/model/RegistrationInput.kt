@@ -7,5 +7,6 @@ data class RegistrationInput(
     val age: Int?,
     val sex: Sex?,
     val weightKg: Double?,
-    val goal: Goal?
+    val goal: Goal?,
+    val heightCm: Double? = null
 )

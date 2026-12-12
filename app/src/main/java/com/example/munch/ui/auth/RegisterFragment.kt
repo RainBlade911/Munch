@@ -19,7 +19,6 @@ import com.example.munch.domain.model.Sex
 import com.example.munch.domain.measurement.WeightConverter
 import kotlinx.coroutines.launch
 
-/** Single-screen onboarding for the six explicitly requested registration fields. */
 class RegisterFragment : Fragment() {
     private var _binding: FragmentRegisterBinding? = null
     private val binding get() = requireNotNull(_binding)
@@ -47,7 +46,9 @@ class RegisterFragment : Fragment() {
                     // The form accepts pounds; the domain and Room continue to receive kilograms.
                     weightKg = binding.editWeight.text?.toString()?.toDoubleOrNull()
                         ?.let(WeightConverter::poundsToKilograms),
-                    goal = Goal.entries.getOrNull(goalLabels.indexOf(binding.editGoal.text.toString()))
+                    goal = Goal.entries.getOrNull(goalLabels.indexOf(binding.editGoal.text.toString())),
+                    heightCm = binding.editHeight.text.toString().trim().takeIf { it.isNotEmpty() }
+                        ?.let { it.replace(',', '.').toDoubleOrNull() ?: Double.NaN }
                 )
             )
         }
@@ -73,6 +74,8 @@ class RegisterFragment : Fragment() {
                             getString(R.string.error_select_sex) else null
                         current.inputWeight.error = if (RegistrationError.WEIGHT in ui.errors)
                             getString(R.string.error_weight_range) else null
+                        current.inputHeight.error = if (RegistrationError.HEIGHT in ui.errors)
+                            getString(R.string.profile_height_error) else null
                         current.inputGoal.error = if (RegistrationError.GOAL in ui.errors)
                             getString(R.string.error_select_goal) else null
                         val error = when (ui.message) {

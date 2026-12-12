@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nutrition_diary">Food diary</string>
+    <string name="nutrition_back">Back</string>
+    <string name="nutrition_today">Today’s nutrition</string>
+    <string name="nutrition_totals">%1$.0f kcal · %2$.1f g protein · %3$.1f g carbs · %4$.1f g fat</string>
+    <string name="nutrition_targets">Daily goals: %1$s</string>
+    <string name="nutrition_no_goals">Set your own daily calorie and macro goals.</string>
+    <string name="nutrition_edit_goals">Edit daily goals</string>
+    <string name="nutrition_search">Search USDA foods</string>
+    <string name="nutrition_barcode">Look up a barcode</string>
+    <string name="nutrition_manual">Add food manually</string>
+    <string name="nutrition_logged_foods">Today’s food log</string>
+    <string name="nutrition_empty">No foods logged today.</string>
+    <string name="nutrition_entry">%1$.1f g · %2$s</string>
+    <string name="nutrition_remove">Remove</string>
+    <string name="nutrition_remove_title">Remove %1$s?</string>
+    <string name="nutrition_barcode_number">Barcode number</string>
+    <string name="nutrition_food_name">Food name</string>
+    <string name="nutrition_lookup">Look up</string>
+    <string name="nutrition_invalid_barcode">Enter an 8, 12, 13, or 14 digit food barcode.</string>
+    <string name="nutrition_invalid_query">Enter a food name between 2 and 100 characters.</string>
+    <string name="nutrition_not_found">No matching food found. You can add it manually.</string>
+    <string name="nutrition_usda">USDA FoodData Central</string>
+    <string name="nutrition_source">Nutrition source: %1$s</string>
+    <string name="nutrition_loading">Looking up nutrition…</string>
+    <string name="nutrition_lookup_error">Could not load nutrition. Check your connection or add the food manually.</string>
+    <string name="nutrition_rate_limit">The food database reached its request limit. Try again later or add the food manually.</string>
+    <string name="nutrition_grams">Amount eaten (g)</string>
+    <string name="nutrition_per_100">Nutrition per 100 g. Fill in any missing values from the label.</string>
+    <string name="nutrition_meal">Meal</string>
+    <string name="nutrition_log_food">Log food</string>
+    <string name="nutrition_required">Enter a food name.</string>
+    <string name="nutrition_positive">Enter a value greater than zero.</string>
+    <string name="nutrition_saved">Food logged.</string>
+    <string name="nutrition_save_error">Could not update your food diary. Try again.</string>
+    <string name="nutrition_save">Save</string>
+    <string name="nutrition_calories">Calories (kcal)</string>
+    <string name="nutrition_protein">Protein (g)</string>
+    <string name="nutrition_carbs">Carbohydrates (g)</string>
+    <string name="nutrition_fat">Fat (g)</string>
+    <string name="nutrition_invalid_number">Enter a number from 0 to %1$.0f.</string>
+    <string name="nutrition_total_grams">Total food logged: %1$.1f g</string>
+    <string name="nutrition_custom_progress">Remaining from your saved daily goals</string>
+    <string name="nutrition_estimated_progress">Remaining from estimated daily goals</string>
+    <string name="nutrition_consumed">%1$s: %2$.1f consumed</string>
+    <string name="nutrition_budget">%1$s: %2$.1f of %3$.1f consumed · %4$.1f left</string>
+    <string name="nutrition_over_budget">%1$s: %2$.1f of %3$.1f consumed · %4$.1f over</string>
+    <string name="nutrition_portion_preview">Total for this portion: %1$s g</string>
+    <string name="nutrition_portion_calories">%1$s kcal</string>
+    <string name="nutrition_portion_macros">%1$s g protein · %2$s g carbs · %3$s g fat</string>
+    <string name="nutrition_preview_number">%1$.1f</string>
+    <string name="scanner_lookup_food">Look up food</string>
+    <string name="profile_height_input">Height (cm, optional)</string>
+    <string name="profile_height_value">Height: %1$.1f cm</string>
+    <string name="profile_height_missing">Height: Add your height</string>
+    <string name="profile_height_error">Enter a height from 100 to 250 cm.</string>
+    <string name="profile_estimate_value">Estimated daily intake: %1$d kcal</string>
+    <string name="profile_estimate_assumed">Estimated daily intake: %1$d kcal (using %2$.0f cm until height is entered)</string>
+    <string name="profile_estimate_unavailable">Estimated daily intake: Available for adults</string>
+    <string name="profile_edit_nutrition">Edit height and activity</string>
+    <string name="profile_activity_label">Activity level</string>
+    <string name="profile_save_error">Could not save profile changes. Try again.</string>
+    <string-array name="profile_activity_levels">
+        <item>Low activity</item>
+        <item>Moderate activity</item>
+        <item>High activity</item>
+    </string-array>
+    <string name="nutrition_scanned_food">Scanned food</string>
+    <string name="nutrition_no_scan">No barcode looked up yet.</string>
+    <string-array name="nutrition_meals">
+        <item>Breakfast</item>
+        <item>Lunch</item>
+        <item>Dinner</item>
+        <item>Snack</item>
+    </string-array>
+</resources>
